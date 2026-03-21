@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Profesional | N.B.G.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        'brand-dark': '#0F172A',   // Azul Medianoche
+                        'brand-gold': '#B8860B',   // Oro Viejo
+                        'brand-bg': '#FDFBF7',     // Crema suave
+                        'brand-accent': '#1E293B', 
+                    },
+                    animation: {
+                        'wave': 'wave-animation 2.5s infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        'wave-animation': {
+                            '0%': { transform: 'rotate( 0.0deg)' },
+                            '10%': { transform: 'rotate(14.0deg)' },
+                            '20%': { transform: 'rotate(-8.0deg)' },
+                            '30%': { transform: 'rotate(14.0deg)' },
+                            '40%': { transform: 'rotate(-4.0deg)' },
+                            '50%': { transform: 'rotate(10.0deg)' },
+                            '60%': { transform: 'rotate( 0.0deg)' },
+                            '100%': { transform: 'rotate( 0.0deg)' },
+                        },
+                        'float': {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FDFBF7;
+            color: #0F172A;
+            scroll-behavior: smooth;
+        }
+
+        /* Barra de progreso de lectura */
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: #B8860B;
+            z-index: 200;
+        }
+
+        .bento-card {
+            background-color: white;
+            border-radius: 2rem;
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(15, 23, 42, 0.05);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bento-card:hover {
+            transform: translateY(-8px) scale(1.01);
+            box-shadow: 0 30px 60px -12px rgba(184, 134, 11, 0.2);
+            border-color: #B8860B;
+        }
+
+        .filter-btn {
+            position: relative;
+            transition: all 0.3s ease;
+            opacity: 0.4;
+            padding-bottom: 6px;
+        }
+
+        .filter-btn.active {
+            opacity: 1;
+            color: #B8860B;
+        }
+
+        .filter-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #B8860B;
+        }
+
+        /* Animaciones de entrada */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: #B8860B;
+            font-weight: 700;
+        }
+
+        #menu-overlay {
+            transition: transform 0.6s cubic-bezier(0.85, 0, 0.15, 1);
+        }
+
+        .hamburger-line {
+            transition: all 0.3s ease;
+        }
+
+        .menu-open .line-1 { transform: translateY(6px) rotate(45deg); }
+        .menu-open .line-2 { opacity: 0; }
+        .menu-open .line-3 { transform: translateY(-6px) rotate(-45deg); }
+
+        .wave-emoji {
+            display: inline-block;
+            transform-origin: 70% 70%;
+        }
+
+        /* Status Badge Pulse */
+        .status-dot {
+            height: 8px;
+            width: 8px;
+            background-color: #10B981;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 1);
+            animation: pulse-green 2s infinite;
+        }
+
+        @keyframes pulse-green {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-brand-dark overflow-x-hidden">
+
+    <div id="scroll-progress"></div>
+
+    <!-- Navegación -->
+    <nav class="fixed w-full z-[100] px-8 py-6 flex justify-between items-center bg-brand-bg/80 backdrop-blur-md border-b border-brand-dark/5">
+        <div class="font-serif italic text-2xl font-bold tracking-tight text-brand-dark">N.B.G<span class="text-brand-gold">.</span></div>
+        
+        <div class="flex items-center gap-6">
+            <!-- Badge de disponibilidad -->
+            <div class="hidden sm:flex items-center bg-white/50 px-4 py-1.5 rounded-full border border-brand-dark/5 text-[10px] font-bold uppercase tracking-widest">
+                <span class="status-dot"></span> Disponible para proyectos
+            </div>
+
+            <button id="menu-btn" class="relative z-[110] w-10 h-10 flex flex-col justify-center items-center gap-1.5 focus:outline-none group">
+                <span class="hamburger-line line-1 w-6 h-0.5 bg-brand-dark"></span>
+                <span class="hamburger-line line-2 w-6 h-0.5 bg-brand-dark"></span>
+                <span class="hamburger-line line-3 w-6 h-0.5 bg-brand-dark"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Overlay del Menú -->
+    <div id="menu-overlay" class="fixed inset-0 z-[90] bg-brand-dark translate-x-full flex items-center justify-center text-white">
+        <div class="flex flex-col items-center gap-8 text-center">
+            <a href="#identidad" class="menu-link font-serif text-5xl italic hover:text-brand-gold transition">¿Quién soy?</a>
+            <a href="#sobre-mi" class="menu-link font-serif text-5xl italic hover:text-brand-gold transition">Yo, Natalia Bosco</a>
+            <a href="#proyectos" class="menu-link font-serif text-5xl italic hover:text-brand-gold transition">Proyectos</a>
+            <a href="#trayectoria" class="menu-link font-serif text-5xl italic hover:text-brand-gold transition">Trayectoria</a>
+            <a href="#estudios" class="menu-link font-serif text-5xl italic hover:text-brand-gold transition">Estudios</a>
+            <a href="#contacto" class="menu-link font-serif text-5xl italic hover:text-brand-gold transition">Contacto</a>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-6 pt-32 pb-20">
+        
+        <!-- SECCIÓN 1: IDENTIDAD PROFESIONAL -->
+        <section id="identidad" class="mb-32 reveal">
+            <div class="grid lg:grid-cols-12 gap-6">
+                <!-- Bloque de Texto -->
+                <div class="lg:col-span-8 bento-card p-12 flex flex-col justify-between min-h-[450px] bg-gradient-to-br from-white to-[#fcfaf5]">
+                    <div>
+                        <div class="flex items-center gap-3 mb-6">
+                            <span class="section-label">Crear desde lo que soy</span>
+                        </div>
+                        <h1 class="font-serif text-7xl md:text-8xl leading-[0.8] mb-6">
+                            Natalia <br> <span class="italic text-brand-gold">Bosco García</span>
+                        </h1>
+                        <p class="text-sm italic opacity-60 mb-8 tracking-wider flex items-center gap-2">
+                             <span class="w-8 h-[1px] bg-brand-gold"></span> Energía + curiosidad = creatividad
+                        </p>
+                        <p class="text-xl font-light text-brand-dark/70 max-w-2xl leading-relaxed">
+                            Estudiante de tercero de Doble Grado de Publicidad, Marketing y Relaciones Públicas con Periodismo y Redes Sociales. Apasionada de los deportes, la comunicación y el marketing digital. Mi enfoque combina la constancia del atleta con la creatividad del estratega.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-4 mt-8">
+                        <span class="bg-brand-dark text-white px-5 py-2 rounded-full text-[10px] font-bold uppercase border border-brand-dark/5 italic hover:bg-brand-gold transition-colors cursor-default">Marketing Digital</span>
+                        <span class="bg-brand-dark text-white px-5 py-2 rounded-full text-[10px] font-bold uppercase border border-brand-dark/5 italic hover:bg-brand-gold transition-colors cursor-default">Periodismo</span>
+                        <span class="bg-brand-dark text-white px-5 py-2 rounded-full text-[10px] font-bold uppercase border border-brand-dark/5 italic hover:bg-brand-gold transition-colors cursor-default">RR.PP.</span>
+                    </div>
+                </div>
+
+                <!-- Bloque de Imagen Portada -->
+                <div class="lg:col-span-4 bento-card h-[450px] group">
+                    <img src="https://www.dropbox.com/scl/fi/0zfmkzrqxnip14dusx1ov/IMG_9126.png?rlkey=z4uuyxs7c9q7joe30g8o0eehz&st=g9jmdxgg&raw=1" alt="Natalia Bosco García" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-1000">
+                    <div class="absolute inset-0 bg-brand-gold/10 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+                </div>
+
+                <!-- Dominio Lingüístico -->
+                <div class="lg:col-span-6 bento-card p-10 bg-white border border-brand-dark/5 hover:border-brand-gold/30">
+                    <p class="section-label mb-8 text-brand-gold">Dominio Lingüístico</p>
+                    <div class="space-y-6">
+                        <div class="flex justify-between items-baseline border-b border-brand-dark/5 pb-2 group">
+                            <p class="font-serif text-2xl italic group-hover:text-brand-gold transition-colors">Español</p>
+                            <p class="text-[10px] font-bold uppercase opacity-40">Lengua Nativa</p>
+                        </div>
+                        <div class="flex justify-between items-baseline border-b border-brand-dark/5 pb-2 group">
+                            <p class="font-serif text-2xl italic group-hover:text-brand-gold transition-colors">Inglés</p>
+                            <p class="text-[10px] font-bold uppercase opacity-40">Nivel B2 Cambridge</p>
+                        </div>
+                        <div class="flex justify-between items-baseline group">
+                            <p class="font-serif text-2xl italic opacity-50 group-hover:text-brand-gold transition-colors">Francés</p>
+                            <p class="text-[10px] font-bold uppercase opacity-40">Nivel Básico</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Movilidad Internacional -->
+                <div class="lg:col-span-6 bento-card p-10 bg-brand-dark text-brand-bg shadow-xl overflow-hidden">
+                    <div class="absolute -right-10 -top-10 w-32 h-32 bg-brand-gold/10 rounded-full blur-3xl"></div>
+                    <p class="section-label mb-8 !text-brand-gold opacity-50">Movilidad Internacional</p>
+                    <div class="space-y-8 relative z-10">
+                        <div class="flex items-start gap-5 group">
+                            <span class="font-serif italic text-brand-gold text-2xl leading-none group-hover:scale-110 transition-transform">UK</span>
+                            <div>
+                                <p class="text-lg font-light">Intercambios en Inglaterra</p>
+                                <p class="text-[10px] font-bold uppercase opacity-40">Años 2017 y 2019</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-5 group">
+                            <span class="font-serif italic text-brand-gold text-2xl leading-none group-hover:scale-110 transition-transform">HU</span>
+                            <div>
+                                <p class="text-lg font-light">Erasmus en Budapest</p>
+                                <p class="text-[10px] font-bold uppercase opacity-40">Septiembre 2025 — Enero 2026</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: SOBRE MÍ -->
+        <section id="sobre-mi" class="mb-32 reveal">
+            <div class="mb-12">
+                <p class="section-label mb-2 text-center text-brand-gold italic">Misión y Esencia</p>
+                <h2 class="font-serif text-5xl italic text-center text-brand-dark">Sobre <span class="not-italic">mí.</span></h2>
+            </div>
+            
+            <div class="grid lg:grid-cols-6 gap-6">
+                <!-- BIO PERSONAL -->
+                <div class="lg:col-span-3 bento-card p-10 flex flex-col bg-white">
+                    <h3 class="font-serif text-2xl italic mb-6 text-brand-gold flex items-center gap-2">
+                        Yo, Natalia Bosco <span class="text-base not-italic">✨</span>
+                    </h3>
+                    <p class="text-lg font-light leading-relaxed opacity-80 text-brand-dark mb-8">
+                        Soy energía en movimiento.<br><br>
+                        El deporte me ha enseñado disciplina, y mi curiosidad constante me impulsa a descubrir nuevas perspectivas. Me gusta estar en movimiento, ya sea creando, aprendiendo o viajando.<br><br>
+                        Entiendo la comunicación como algo más que una profesión: es mi forma de conectar con lo que me mueve, dar sentido a lo que hago y, sobre todo, hacer sentir.
+                    </p>
+                    <div class="mt-auto pt-8 border-t border-brand-dark/5 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <span class="text-[10px] font-bold uppercase opacity-40 tracking-widest italic">Nacimiento</span>
+                            <span class="font-serif italic">14 / 06 / 2005</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-[10px] font-bold uppercase opacity-40 tracking-widest italic">Ubicación</span>
+                            <span class="font-serif italic text-sm">Zaragoza • Santander</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BALONCESTO Y VALORES -->
+                <div class="lg:col-span-3 bento-card p-10 bg-white border border-brand-dark/5 flex flex-col justify-between text-brand-dark">
+                    <div>
+                        <span class="text-3xl mb-4 block animate-bounce">🏀</span>
+                        <h4 class="font-serif text-xl italic mb-2">Pasión y Trayectoria</h4>
+                        <p class="text-[13px] opacity-70 mb-6 italic leading-relaxed">
+                            Juego a baloncesto desde los 7 años, un deporte que ha forjado mi carácter. En 2023, inicié un proceso de beca para Estados Unidos, pero debido a dos lesiones de ligamento cruzado (en 2023 y 2025) nunca pude completarlo. Sin embargo, esta trayectoria me ha aportado valores innegociables de <b>superación, compromiso, lucha y trabajo en equipo</b> que aplico en cada faceta de mi vida profesional.
+                        </p>
+                        
+                        <div class="mt-4 pt-4 border-t border-brand-dark/5">
+                            <p class="section-label mb-3">Hitos en la pista</p>
+                            <ul class="text-[10px] space-y-2 font-semibold italic text-brand-dark/80">
+                                <li class="hover:text-brand-gold transition-colors">• MVP Copa Colegial (2022)</li>
+                                <li class="hover:text-brand-gold transition-colors">• Selección Aragonesa Cadete - 3as de España (2021)</li>
+                                <li class="hover:text-brand-gold transition-colors">• Cto. de España de Clubes (2021)</li>
+                                <li class="hover:text-brand-gold transition-colors">• MVP Pequecopa Colegial (2017)</li>
+                                <li class="hover:text-brand-gold transition-colors">• Selección Aragonesa Alevín e Infantil</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <p class="text-[9px] uppercase font-bold tracking-widest text-brand-gold mt-6 italic border-t pt-4">Liderazgo y Disciplina</p>
+                </div>
+
+                <!-- FOTO BALONCESTO -->
+                <div class="lg:col-span-3 bento-card overflow-hidden min-h-[450px] flex flex-col group">
+                    <img src="https://www.dropbox.com/scl/fi/6z1otqktxb5ixilwk2tyx/RNI-Films-IMG-FAE04199-EC89-47B2-946F-AAF442C9A411.png?rlkey=d622yhpzp4exw55dmftnyywuu&st=9di469j9&raw=1" alt="Natalia jugando a baloncesto" class="w-full h-64 object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-1000" style="object-position: center 20%;">
+                    <div class="p-6 bg-white flex-grow border-t border-brand-dark/5 relative">
+                        <div class="absolute -top-4 right-4 bg-brand-gold text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">01</div>
+                        <p class="section-label mb-2">Esfuerzo y Pasión</p>
+                        <p class="text-xs opacity-70 italic leading-relaxed">Representando a Aragón en el Campeonato de España de Baloncesto, logrando un histórico tercer puesto y viviendo la emoción de competir al máximo nivel.</p>
+                    </div>
+                </div>
+
+                <!-- FOTO CADENA SER -->
+                <div class="lg:col-span-3 bento-card overflow-hidden min-h-[450px] flex flex-col group">
+                    <img src="https://www.dropbox.com/scl/fi/xyzf66auplpi0kkmejbbx/IMG_2738.png?rlkey=5ob97ld1tfg6d65v21yunt1tx&st=hxdj0q66&raw=1" alt="Natalia en los estudios de Cadena SER" class="w-full h-64 object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-1000">
+                    <div class="p-6 bg-white flex-grow border-t border-brand-dark/5 relative">
+                        <div class="absolute -top-4 right-4 bg-brand-gold text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">02</div>
+                        <p class="section-label mb-2">Futuro Periodístico</p>
+                        <p class="text-xs opacity-70 italic leading-relaxed">Sentada tras el micrófono en los estudios de Cadena SER en Madrid, explorando mi pasión por la comunicación y la radio, y aprendiendo de profesionales del sector.</p>
+                    </div>
+                </div>
+
+                <!-- DIGITAL STACK & TOOLS -->
+                <div class="lg:col-span-6 bento-card p-12 bg-white border border-brand-gold/10">
+                    <p class="section-label mb-10 text-brand-gold">Digital Stack & Tools</p>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+                        <div class="space-y-4 group">
+                            <h4 class="font-serif text-lg italic border-b border-brand-dark/5 pb-2 group-hover:text-brand-gold transition-colors">Redes Sociales</h4>
+                            <p class="text-xs font-light opacity-70 leading-relaxed italic">Instagram, TikTok, X (Twitter) y YouTube.</p>
+                        </div>
+                        <div class="space-y-4 group">
+                            <h4 class="font-serif text-lg italic border-b border-brand-dark/5 pb-2 group-hover:text-brand-gold transition-colors">Edición de Vídeo</h4>
+                            <p class="text-xs font-light opacity-70 leading-relaxed italic">iMovie, CapCut y DaVinci Resolve.</p>
+                        </div>
+                        <div class="space-y-4 group">
+                            <h4 class="font-serif text-lg italic border-b border-brand-dark/5 pb-2 group-hover:text-brand-gold transition-colors">Imagen y Maquetación</h4>
+                            <p class="text-xs font-light opacity-70 leading-relaxed italic">Conocimientos de Photoshop e InDesign.</p>
+                        </div>
+                        <div class="space-y-4 group">
+                            <h4 class="font-serif text-lg italic border-b border-brand-dark/5 pb-2 group-hover:text-brand-gold transition-colors">Presentaciones</h4>
+                            <p class="text-xs font-light opacity-70 leading-relaxed italic">Propuestas innovadoras en Canva y PowerPoint.</p>
+                        </div>
+                        <div class="space-y-4 lg:col-span-2 group">
+                            <h4 class="font-serif text-lg italic border-b border-brand-dark/5 pb-2 group-hover:text-brand-gold transition-colors">Gestión de Datos</h4>
+                            <p class="text-xs font-light opacity-70 leading-relaxed italic">Word, PowerPoint y Excel.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: PROYECTOS -->
+        <section id="proyectos" class="mb-32 pt-12 reveal">
+            <div class="flex flex-col md:flex-row justify-between items-baseline mb-16 gap-8">
+                <div>
+                    <p class="section-label mb-2 text-brand-gold">Portfolio Académico</p>
+                    <h2 class="font-serif text-6xl italic leading-none">Trabajos <br> Destacados</h2>
+                </div>
+                <div class="flex gap-10 text-[11px] font-bold uppercase tracking-widest border-b border-brand-dark/10 pb-2">
+                    <button onclick="filterProjects('todos')" id="btn-todos" class="filter-btn active">Todos</button>
+                    <button onclick="filterProjects('marketing')" id="btn-marketing" class="filter-btn">Marketing & RR.PP.</button>
+                    <button onclick="filterProjects('periodismo')" id="btn-periodismo" class="filter-btn">Periodismo</button>
+                </div>
+            </div>
+            <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Inyectado vía JavaScript -->
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: TRAYECTORIA -->
+        <section id="trayectoria" class="mb-32 reveal">
+            <div class="text-center mb-16">
+                <p class="section-label mb-2 text-brand-gold">Work Experience</p>
+                <h2 class="font-serif text-5xl italic text-brand-dark">Trayectoria Profesional</h2>
+            </div>
+            <div class="grid lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-6 bento-card p-10 flex flex-col justify-between min-h-[250px] group">
+                    <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-brand-gold/5 rounded-full group-hover:scale-150 transition-transform duration-1000 blur-2xl"></div>
+                    <div class="relative z-10">
+                        <p class="section-label mb-4 text-brand-gold">Estrategia Digital</p>
+                        <h3 class="font-serif text-3xl italic mb-3 group-hover:text-brand-gold transition-colors">Community Manager</h3>
+                        <p class="text-xl text-brand-dark opacity-80">Salesport Club</p>
+                    </div>
+                    <p class="text-[10px] font-bold uppercase opacity-30 tracking-widest relative z-10">Santander, 2024 — 2025</p>
+                </div>
+                <div class="lg:col-span-6 bento-card p-10 bg-brand-dark text-brand-bg flex flex-col justify-between min-h-[250px] shadow-xl group">
+                    <div class="space-y-6 relative z-10">
+                        <div>
+                            <p class="section-label mb-2 !text-brand-gold opacity-60">Comunicación</p>
+                            <h3 class="font-serif text-2xl italic group-hover:text-brand-gold transition-colors">Locutora de Moda</h3>
+                            <p class="text-[10px] opacity-40 uppercase font-bold tracking-tighter">CESINE FASHION SHOW</p>
+                        </div>
+                        <div class="pt-4 border-t border-white/10">
+                            <h3 class="font-serif text-2xl italic group-hover:text-brand-gold transition-colors">Encargada RR.SS.</h3>
+                            <p class="text-[10px] opacity-40 uppercase font-bold tracking-tighter">TEDxCESINE (2025)</p>
+                        </div>
+                    </div>
+                    <div class="absolute right-6 top-6 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <svg width="100" height="100" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+                    </div>
+                </div>
+                <div class="lg:col-span-12 bento-card p-12 bg-white border border-brand-gold/10 flex flex-col justify-between group">
+                    <div>
+                        <p class="section-label mb-6 text-brand-gold italic">Liderazgo & Valores</p>
+                        <h3 class="font-serif text-3xl italic mb-2 group-hover:text-brand-gold transition-colors">Entrenadora de Baloncesto</h3>
+                        <p class="text-lg opacity-70 italic leading-relaxed max-w-2xl">Alevín Femenino A del Colegio San Agustín de Santander, enfocada en la formación técnica y humana.</p>
+                    </div>
+                    <div class="mt-8 flex gap-2 overflow-hidden">
+                        <div class="h-1 flex-grow bg-brand-gold/10 rounded-full overflow-hidden">
+                            <div class="h-full bg-brand-gold w-full origin-left animate-pulse"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 5: ESTUDIOS -->
+        <section id="estudios" class="mb-32 reveal">
+            <!-- He añadido !overflow-visible para evitar que el distintivo superior se corte -->
+            <div class="max-w-5xl mx-auto bento-card !overflow-visible p-16 bg-white border-2 border-brand-gold/5 shadow-sm text-center relative">
+                <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-brand-gold text-white px-6 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-xl whitespace-nowrap">Formación</div>
+                <p class="section-label mb-12 text-brand-gold">Trayectoria Académica</p>
+                <div class="grid md:grid-cols-3 gap-12">
+                    <div class="group">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.4em] text-brand-gold mb-4 group-hover:scale-110 transition-transform">2023 — Act.</p>
+                        <h3 class="font-serif text-2xl italic mb-4">CESINE</h3>
+                        <p class="text-xs font-light opacity-70 italic leading-relaxed text-brand-dark">Doble Grado en Marketing, RR.PP. + Periodismo y RR.SS.</p>
+                    </div>
+                    <div class="md:border-x border-brand-dark/5 px-4 group">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.4em] text-brand-gold mb-4 group-hover:scale-110 transition-transform">2022</p>
+                        <h3 class="font-serif text-2xl italic mb-4">ESIC</h3>
+                        <p class="text-xs font-light opacity-70 italic leading-relaxed text-brand-dark">Máster pre-universitario en Marketing Estratégico.</p>
+                    </div>
+                    <div class="group">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.4em] text-brand-gold mb-4 group-hover:scale-110 transition-transform">2007 — 2023</p>
+                        <h3 class="font-serif text-2xl italic mb-4">El Salvador</h3>
+                        <p class="text-xs font-light opacity-70 italic leading-relaxed text-brand-dark">Formación en Zaragoza hasta Bachillerato.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 6: CONTACTO -->
+        <footer id="contacto" class="bg-brand-dark text-brand-bg rounded-[4rem] p-16 md:p-32 text-center relative overflow-hidden shadow-2xl reveal">
+            <!-- Partículas decorativas de fondo -->
+            <div class="absolute top-20 left-20 w-32 h-32 bg-brand-gold/5 rounded-full blur-3xl animate-float"></div>
+            <div class="absolute bottom-20 right-20 w-40 h-40 bg-brand-gold/5 rounded-full blur-3xl animate-float" style="animation-delay: 2s;"></div>
+
+            <p class="section-label mb-10 !text-brand-gold opacity-60">Próximo paso</p>
+            <div class="flex justify-center w-full mb-20">
+                <h2 class="font-serif text-6xl md:text-8xl italic leading-tight hover:scale-105 transition-transform duration-700 cursor-default">¿Hacemos <span class="text-brand-gold">historia?</span></h2>
+            </div>
+            <div class="flex flex-col items-center gap-12 mb-20 relative z-10">
+                <div class="flex flex-wrap justify-center gap-x-12 gap-y-6 text-brand-bg border-y border-white/5 py-10 w-full max-w-4xl">
+                    <div class="group">
+                        <p class="text-[10px] uppercase opacity-40 mb-2 tracking-widest font-bold">Email</p>
+                        <a href="mailto:nataliabosco05@gmail.com" class="font-serif text-xl italic hover:text-brand-gold transition underline decoration-brand-gold/20 underline-offset-8">nataliabosco05@gmail.com</a>
+                    </div>
+                    <div class="group border-l border-white/5 pl-12 hidden md:block"></div>
+                    <div class="group">
+                        <p class="text-[10px] uppercase opacity-40 mb-2 tracking-widest font-bold">Teléfono</p>
+                        <a href="tel:+34610562472" class="font-serif text-xl italic hover:text-brand-gold transition underline decoration-brand-gold/20 underline-offset-8">+34 610 562 427</a>
+                    </div>
+                </div>
+
+                <div class="w-full">
+                    <p class="text-[10px] uppercase opacity-30 mb-6 tracking-widest font-bold">Let's Connect</p>
+                    <div class="flex justify-center gap-10">
+                        <a href="https://www.linkedin.com/in/natalia-bosco-garc%C3%ADa-622754291/" target="_blank" class="font-bold text-xs uppercase tracking-widest hover:text-brand-gold transition border border-white/10 px-6 py-2 rounded-full hover:border-brand-gold">LinkedIn</a>
+                        <a href="https://www.instagram.com/nataliaaboscoo_/" target="_blank" class="font-bold text-xs uppercase tracking-widest hover:text-brand-gold transition border border-white/10 px-6 py-2 rounded-full hover:border-brand-gold">Instagram</a>
+                    </div>
+                </div>
+            </div>
+            <p class="text-[8px] uppercase tracking-[1em] opacity-10 pt-16 border-t border-white/5 font-bold">© 2024 Natalia Bosco García • Constancia & Elegancia</p>
+        </footer>
+    </main>
+
+    <script>
+        // Barra de progreso de lectura
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            if (document.getElementById("scroll-progress")) {
+                document.getElementById("scroll-progress").style.width = scrolled + "%";
+            }
+            reveal();
+        };
+
+        function reveal() {
+            let reveals = document.querySelectorAll(".reveal");
+            for (let i = 0; i < reveals.length; i++) {
+                let windowHeight = window.innerHeight;
+                let elementTop = reveals[i].getBoundingClientRect().top;
+                let elementVisible = 150;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+
+        const menuBtn = document.getElementById('menu-btn');
+        const menuOverlay = document.getElementById('menu-overlay');
+        const menuLinks = document.querySelectorAll('.menu-link');
+
+        function toggleMenu() {
+            const isOpen = menuOverlay.classList.contains('active');
+            if (isOpen) {
+                menuOverlay.style.transform = 'translateX(100%)';
+                menuOverlay.classList.remove('active');
+            } else {
+                menuOverlay.style.transform = 'translateX(0%)';
+                menuOverlay.classList.add('active');
+            }
+            menuBtn.classList.toggle('menu-open');
+            document.body.style.overflow = isOpen ? 'auto' : 'hidden';
+        }
+
+        menuBtn.addEventListener('click', toggleMenu);
+        menuLinks.forEach(link => link.addEventListener('click', toggleMenu));
+
+        const projects = [
+            { cat: 'marketing', title: 'Copa Babolet Smash 2024', desc: 'Gestión integral de evento ATP 500, patrocinios y memoria de retorno.', tool: 'Canva', url: 'https://drive.google.com/file/d/1k8Fchj822Bwzsh-l0FHDiOxjdjeGfmyy/view?usp=sharing' },
+            { cat: 'marketing', title: 'Identidad: L´Oréal', desc: 'Análisis de branding corporativo y arquitectura de marca internacional.', tool: 'Canva', url: 'https://drive.google.com/file/d/1UgtHbTvBYG7wdEzLHyi5WIY1Tv8aZGUi/view?usp=drive_link' },
+            { cat: 'marketing', title: 'Zaragoza Valkyrias', desc: 'Creación de marca para un equipo ficticio de baloncesto femenino.', tool: 'Canva', url: 'https://drive.google.com/file/d/1-uIgW-dOjXOX0ywae1zm03oQBfzQmcoK/view?usp=sharing' },
+            { cat: 'marketing', title: 'ODS 4: Educación', desc: 'Diseño de poster para fomentar la educación de calidad y la lectura.', tool: 'Photoshop', url: 'https://drive.google.com/file/d/1w3OnPotSagJVsIm-xqEDs1PkhC__EAdx/view?usp=sharing' },
+            { cat: 'periodismo', title: 'Budapest: El reto de la vivienda', desc: 'Reportaje de investigación sobre la problemática del alquiler en Hungría.', tool: 'Investigación', url: 'https://drive.google.com/file/d/1l2u6nFO6Mw0fNwzsYG4n7Ih5TBJP1q0D/view?usp=sharing' },
+            { cat: 'periodismo', title: 'Javi Castro, el Sergio Ramos verdiblanco', desc: 'Reportaje y perfil periodístico del central del Racing de Santander.', tool: 'Redacción Editorial', url: 'https://drive.google.com/file/d/1L_RfQONJ00fVMjqQp3DB_goafxUOwyRM/view?usp=sharing' },
+            { cat: 'periodismo', title: 'Racing 23-24', desc: 'Cobertura de actualidad y cierre de campaña del Real Racing Club.', tool: 'Imovie', url: 'https://drive.google.com/file/d/15TjXIJL0rmMuhDhDV4xQgXlT1AT8J__d/view?usp=sharing' },
+            { cat: 'periodismo', title: 'Maquetación Diario', desc: 'Estructuración y jerarquía visual para prensa escrita profesional.', tool: 'InDesign', url: 'https://drive.google.com/file/d/1oeFYYSnMbqlSaMLBWD_I0DIAusWZz2mH/view?usp=sharing' },
+            { cat: 'periodismo', title: 'Caso Leire en Aragón', desc: 'Investigación periodística sobre sombras de corrupción local.', tool: 'Periodismo Investigación', url: 'https://drive.google.com/file/d/1ZuJUpF7NtSTmatNH5wRoZgnloV6m4EaD/view?usp=sharing' },
+            { cat: 'periodismo', title: 'Revista Mundo Némesis', desc: 'Maquetación integral de revista deportiva de baloncesto.', tool: 'InDesign', url: 'https://drive.google.com/file/d/1TXkanBHqQCtglNge2yQRBNj4pSdTBUx2/view?usp=sharing' }
+        ];
+
+        function renderProjects(category) {
+            const grid = document.getElementById('projects-grid');
+            if (!grid) return;
+            grid.innerHTML = ''; 
+            const filtered = category === 'todos' ? projects : projects.filter(p => p.cat === category);
+            
+            filtered.forEach((p, index) => {
+                const card = document.createElement('div');
+                card.className = 'bento-card p-8 flex flex-col justify-between project-item group cursor-pointer';
+                card.style.animationDelay = (index * 0.1) + 's';
+                card.innerHTML = `
+                    <div class="mb-6 relative">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-[8px] font-bold uppercase tracking-[0.2em] text-brand-gold italic">
+                                ${p.cat === 'marketing' ? 'Marketing & RR.PP.' : 'Periodismo'}
+                            </span>
+                            <div class="w-6 h-6 rounded-full border border-brand-dark/5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14m-7-7l7 7-7 7"/></svg>
+                            </div>
+                        </div>
+                        <h3 class="font-serif text-2xl italic mb-3 group-hover:text-brand-gold transition-colors">${p.title}</h3>
+                        <p class="text-xs font-light opacity-60 leading-relaxed mb-4 italic line-clamp-2">"${p.desc}"</p>
+                    </div>
+                    <div class="pt-4 border-t border-brand-dark/5">
+                        <div class="flex items-center gap-2 mb-4">
+                             <span class="text-[8px] font-bold uppercase tracking-widest opacity-40 italic">Tool:</span>
+                             <span class="text-[9px] font-bold uppercase tracking-wider text-brand-dark">${p.tool}</span>
+                        </div>
+                        <a href="${p.url}" target="_blank" class="inline-flex items-center gap-2 text-[9px] font-bold uppercase tracking-widest text-brand-dark hover:text-brand-gold transition group/link">
+                            <span class="relative">
+                                Ver Proyecto 
+                                <span class="absolute -bottom-1 left-0 w-0 h-[1px] bg-brand-gold group-hover/link:w-full transition-all duration-300"></span>
+                            </span>
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterProjects(cat) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            const btn = document.getElementById(`btn-${cat}`);
+            if (btn) btn.classList.add('active');
+            renderProjects(cat);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProjects('todos');
+            reveal();
+        });
+    </script>
+</body>
+</html>
